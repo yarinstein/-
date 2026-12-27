@@ -115,7 +115,7 @@ textarea{min-height:130px;direction:ltr;font-family:ui-monospace,Consolas,monosp
    </div>
    <div class="row2">
     <label>אמצעי תשלום<select id="f-pay"><option>כרטיס אשראי</option><option>מזומן</option><option>ביט / פייבוקס</option><option>העברה בנקאית</option><option>הוראת קבע</option><option>אחר</option></select></label>
-    <label>תשלומים<input id="f-inst" type="number" min="1" max="36" value="1"></label>
+    <label>מספר תשלומים<input id="f-inst" type="number" min="1" max="36" value="1"></label>
    </div>
    <label>הערה<input id="f-note" placeholder="לא חובה"></label>
    <label class="chk"><input id="f-rec" type="checkbox"> חיוב קבוע כל חודש</label>
@@ -125,7 +125,7 @@ textarea{min-height:130px;direction:ltr;font-family:ui-monospace,Consolas,monosp
  </div>
 </section>
 
-<section class="band" id="hint" hidden style="background:var(--yel);color:#0c0c0c"><div class="wrap"><h2>שיהיה תמיד בהישג יד</h2><p style="margin:0">באייפון: כפתור השיתוף בספארי (או שלוש הנקודות) ← "הוספה למסך הבית". באנדרואיד: שלוש הנקודות בכרום ← "הוספה למסך הבית" או "התקנת אפליקציה". מאז נכנסים מהסמל, כמו לאפליקציה רגילה.</p><p style="margin:8px 0 0;font-size:14px">החיובים נשמרים רק בטלפון הזה. כדאי מדי פעם להעתיק גיבוי ב"ייבוא וייצוא" למטה.</p></div></section>
+<section class="band" id="hint" hidden style="background:var(--yel);color:#0c0c0c"><div class="wrap"><h2>שיהיה תמיד בהישג יד</h2><p style="margin:0">באייפון: כפתור השיתוף בספארי (או שלוש הנקודות) ← "הוספה למסך הבית". באנדרואיד: שלוש הנקודות בכרום ← "הוספה למסך הבית" או "התקנת אפליקציה". מאז נכנסים מהסמל, כמו לאפליקציה רגילה.</p><p style="margin:8px 0 0;font-size:14px">החיובים נשמרים רק בטלפון הזה. כדאי פעם בחודש ללחוץ על "שמור קובץ גיבוי" ב"ייבוא וייצוא" למטה.</p></div></section>
 
 <section class="band list">
  <div class="wrap">
@@ -158,6 +158,10 @@ textarea{min-height:130px;direction:ltr;font-family:ui-monospace,Consolas,monosp
    <p class="note">להדביק שורות מפירוט האשראי או הבנק: תאריך, בית עסק, סכום (ואופציונלית קטגוריה), מופרדים בפסיק או טאב. תאריך בפורמט 27/12/2026 או 2026-12-27. קטגוריה מנוחשת לפי חיובים קודמים באותו בית עסק.</p>
    <textarea id="imp" placeholder="27/12/2026, שופרסל דיל, 284.90"></textarea>
    <div class="btns"><button type="button" id="impgo">ייבא שורות</button><button type="button" id="expgo">העתק את החודש כ-CSV</button><button type="button" id="expall">העתק גיבוי של כל החודשים</button></div>
+   <h2 style="margin-top:22px">גיבוי לקובץ</h2>
+   <p class="note">שומר את כל החיובים והקטגוריות בקובץ אחד. בטלפון אפשר לשלוח אותו לעצמך בוואטסאפ או לשמור ב-Drive / iCloud. בטלפון חדש: "שחזר מקובץ גיבוי", וכל החיובים חוזרים.</p>
+   <div class="btns"><button type="button" id="bksave" class="go">שמור קובץ גיבוי</button><button type="button" id="bkload">שחזר מקובץ גיבוי</button></div>
+   <input type="file" id="bkfile" accept=".json,application/json" hidden>
    <p class="note" id="iomsg"></p>
   </details>
  </div>
@@ -188,13 +192,21 @@ let store=null;     // {put(e),del(id),saveCats()}
 
 const catOf=id=>cats.find(c=>c.id===id)||{id,name:'ללא קטגוריה',color:'#868e96',budget:0};
 const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
-const inMonth=()=>Object.values(E).filter(e=>e.date&&e.date.slice(0,7)===mkey(view));
+// expenses that charge in month mk; a purchase in n installments charges amount/n in each of n months
+const occ=mk=>{const out=[],[vy,vm]=mk.split('-').map(Number);
+ Object.values(E).forEach(e=>{if(!e.date)return;const n=Math.max(1,parseInt(e.inst)||1);
+  if(n===1){if(e.date.slice(0,7)===mk)out.push(e);return}
+  const [y,m,d]=e.date.split('-').map(Number),k=(vy-y)*12+(vm-m);if(k<0||k>=n)return;
+  const per=Math.round(e.amount/n*100)/100,amt=k===n-1?Math.round((e.amount-per*(n-1))*100)/100:per;
+  out.push({...e,amount:amt,date:mk+'-'+pad(Math.min(d,new Date(vy,vm,0).getDate())),k:k+1,total:e.amount})});
+ return out};
+const inMonth=()=>occ(mkey(view));
 
 function render(){
  $('mlabel').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
  const list=inMonth(),sum=list.reduce((s,e)=>s+e.amount,0);
  const pv=new Date(view);pv.setMonth(pv.getMonth()-1);
- const psum=Object.values(E).filter(e=>e.date.slice(0,7)===mkey(pv)).reduce((s,e)=>s+e.amount,0);
+ const psum=occ(mkey(pv)).reduce((s,e)=>s+e.amount,0);
  const dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
  const isCur=mkey(view)===today().slice(0,7);
  const elapsed=isCur?new Date().getDate():dim;
@@ -233,7 +245,7 @@ function renderRows(list){
  const q=$('q').value.trim().toLowerCase(),fc=$('fc').value,so=$('so').value;
  let r=list.filter(e=>(!fc||e.cat===fc)&&(!q||(e.merchant+' '+(e.note||'')).toLowerCase().includes(q)));
  if(!r.length){$('rows').innerHTML='<p class="empty">'+(list.length?'אין חיובים שתואמים לחיפוש.':'אין חיובים בחודש הזה.')+'</p>';return}
- const row=e=>{const c=catOf(e.cat);return '<div class="ch"><span class="dot" style="background:'+esc(c.color)+'"></span><div><div class="m">'+esc(e.merchant)+'</div><div class="s">'+esc(c.name)+' · '+esc(e.pay)+(e.inst>1?' · '+esc(e.inst)+' תשלומים':'')+(e.rec?' · קבוע':'')+(e.note?' · '+esc(e.note):'')+(so==='amt'?' · '+esc(e.date.split('-').reverse().join('/')):'')+'</div></div><span class="p">'+money(e.amount)+'</span><span class="x"><button type="button" data-e="'+esc(e.id)+'">עריכה</button><button type="button" data-d="'+esc(e.id)+'">מחיקה</button></span></div>'};
+ const row=e=>{const c=catOf(e.cat);return '<div class="ch"><span class="dot" style="background:'+esc(c.color)+'"></span><div><div class="m">'+esc(e.merchant)+'</div><div class="s">'+esc(c.name)+' · '+esc(e.pay)+(e.k?' · תשלום '+e.k+' מתוך '+esc(e.inst)+' (סה"כ '+money(e.total)+')':'')+(e.rec?' · קבוע':'')+(e.note?' · '+esc(e.note):'')+(so==='amt'?' · '+esc(e.date.split('-').reverse().join('/')):'')+'</div></div><span class="p">'+money(e.amount)+'</span><span class="x"><button type="button" data-e="'+esc(e.id)+'">עריכה</button><button type="button" data-d="'+esc(e.id)+'">מחיקה</button></span></div>'};
  if(so==='amt'){r.sort((a,b)=>b.amount-a.amount);$('rows').innerHTML=r.map(row).join('');return}
  r.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
  const g={};r.forEach(e=>(g[e.date]=g[e.date]||[]).push(e));
@@ -277,7 +289,7 @@ $('add').addEventListener('submit',ev=>{
  const amount=parseFloat($('f-amt').value);if(!(amount>0))return;
  const e={id:editing||uid(),amount,merchant:$('f-mer').value.trim(),cat:$('f-cat').value,date:$('f-date').value,pay:$('f-pay').value,inst:Math.max(1,parseInt($('f-inst').value)||1),note:$('f-note').value.trim(),rec:$('f-rec').checked,ts:editing&&E[editing]?E[editing].ts:Date.now()};
  E[e.id]=e;store.put(e);
- toast(editing?'החיוב עודכן':'נוסף: '+e.merchant+' · '+money(e.amount));
+ toast(editing?'החיוב עודכן':'נוסף: '+e.merchant+' · '+money(e.amount)+(e.inst>1?' ב-'+e.inst+' תשלומים של '+money(e.amount/e.inst):''));
  const [y,m]=e.date.split('-');view=new Date(+y,+m-1,1);
  const keepDate=e.date;resetForm();$('f-date').value=keepDate;render();$('f-amt').focus();
 });
@@ -289,7 +301,7 @@ $('rows').addEventListener('click',ev=>{
   $('f-amt').value=e.amount;$('f-mer').value=e.merchant;$('f-cat').value=e.cat;$('f-date').value=e.date;$('f-pay').value=e.pay;$('f-inst').value=e.inst||1;$('f-note').value=e.note||'';$('f-rec').checked=!!e.rec;
   $('ftitle').textContent='עריכת חיוב';$('fsave').textContent='שמור שינויים';$('fcancel').hidden=false;
   $('add').scrollIntoView({block:'start'});$('f-amt').focus()}
- if(b.dataset.d){const e=E[b.dataset.d];if(!e)return;lastDel=e;delete E[e.id];store.del(e.id);render();toast('נמחק: '+e.merchant+' · '+money(e.amount),true)}
+ if(b.dataset.d){const e=E[b.dataset.d];if(!e)return;lastDel=e;delete E[e.id];store.del(e.id);render();toast('נמחק: '+e.merchant+' · '+money(e.amount)+(e.inst>1?' (כל '+e.inst+' התשלומים)':''),true)}
 });
 $('tundo').addEventListener('click',()=>{if(lastDel){E[lastDel.id]=lastDel;store.put(lastDel);lastDel=null;render()}$('toast').style.display='none'});
 
@@ -341,6 +353,31 @@ const exp=async all=>{
  const csv=['תאריך,בית עסק,סכום,קטגוריה,אמצעי תשלום,תשלומים,הערה'].concat((all?Object.values(E):inMonth()).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,q(e.merchant),e.amount,q(catOf(e.cat).name),q(e.pay),e.inst||1,q(e.note||'')].join(','))).join('\n');
  try{await navigator.clipboard.writeText(csv);$('iomsg').textContent='הועתק. אפשר להדביק בגיליון.'}catch(x){$('imp').value=csv;$('iomsg').textContent='ההעתקה נחסמה, הטקסט הוצג בתיבה למעלה.'}
 };
+const BK='expenses-lastbk';
+const bkStatus=()=>{let l=null;try{l=localStorage.getItem(BK)}catch(x){}
+ const days=l?Math.floor((new Date(today())-new Date(l))/864e5):null,has=Object.keys(E).length>0;
+ $('status').innerHTML=esc('נשמר רק בטלפון הזה · ')+(l?esc('גיבוי אחרון: '+l.split('-').reverse().join('/')):esc('עדיין אין גיבוי'))+(has&&(days==null||days>30)?' · <a href="#d-io" id="bknow" style="color:inherit;font-weight:700">לגבות עכשיו</a>':'')};
+const markBk=()=>{try{localStorage.setItem(BK,today())}catch(x){}if(store&&store.local)bkStatus()};
+$('status').addEventListener('click',ev=>{if(ev.target.id==='bknow'){ev.preventDefault();$('d-io').open=true;$('d-io').scrollIntoView({block:'start'})}});
+$('bksave').addEventListener('click',async()=>{
+ const name='hotzaot-backup-'+today()+'.json';
+ const file=new File([JSON.stringify({app:'hotzaot',v:1,saved:today(),E,cats})],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'גיבוי הוצאות'});markBk();$('iomsg').textContent='הגיבוי נשלח. שמור אותו במקום בטוח.';return}}
+ catch(x){if(x&&x.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ markBk();$('iomsg').textContent='קובץ הגיבוי נשמר בהורדות: '+name;
+});
+$('bkload').addEventListener('click',()=>$('bkfile').click());
+$('bkfile').addEventListener('change',async()=>{
+ const f=$('bkfile').files[0];$('bkfile').value='';if(!f||!store)return;
+ try{const d=JSON.parse(await f.text());if(!d||typeof d.E!=='object'||!d.E)throw 0;
+  let n=0,u=0;Object.values(d.E).forEach(e=>{if(!e||typeof e.id!=='string'||typeof e.amount!=='number'||typeof e.date!=='string')return;
+   const x={id:e.id,amount:e.amount,merchant:String(e.merchant||''),cat:String(e.cat||''),date:e.date,pay:String(e.pay||'כרטיס אשראי'),inst:Math.max(1,parseInt(e.inst)||1),note:String(e.note||''),rec:!!e.rec,ts:+e.ts||Date.now()};
+   E[x.id]?u++:n++;E[x.id]=x;store.put(x)});
+  if(Array.isArray(d.cats))d.cats.forEach(c=>{if(c&&typeof c.id==='string'&&!cats.some(y=>y.id===c.id))cats.push({id:c.id,name:String(c.name||'קטגוריה'),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#868e96',budget:+c.budget||0})});
+  store.saveCats();render();$('iomsg').textContent='שוחזרו '+n+' חיובים'+(u?' ('+u+' שכבר היו עודכנו)':'')+'.';
+ }catch(x){$('iomsg').textContent='הקובץ הזה לא נראה כמו קובץ גיבוי של האפליקציה.'}
+});
 $('expgo').addEventListener('click',()=>exp(false));$('expall').addEventListener('click',()=>exp(true));
 
 // ---- storage ----
@@ -349,8 +386,8 @@ function localStore(){
  const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(x){return{}}};
  const save=()=>{try{localStorage.setItem(K,JSON.stringify({E,cats}))}catch(x){}};
  const d=load();E=d.E||{};cats=d.cats||DEFCATS.map(c=>({...c}));catsLoaded=true;
- $('status').textContent='נשמר רק בטלפון הזה';if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)$('hint').hidden=false;
- return{put:save,del:save,saveCats:save};
+ bkStatus();if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)$('hint').hidden=false;
+ return{put:save,del:save,saveCats:save,local:true};
 }
 async function boot(){
  resetForm();render();
