@@ -97,6 +97,16 @@ body{padding-bottom:90px}
 .bal .neg{color:var(--bad)}
 .incf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .incf input{width:11em}
+.ccs{margin:10px 0;font-size:17px}
+.cct{width:100%;border-collapse:collapse;font-size:15px}
+.cct td,.cct th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
+.cct td:last-child,.cct th:last-child{text-align:end;white-space:nowrap}
+.seg{display:flex;margin-top:16px;max-width:520px}
+.seg button{flex:1;margin-inline-start:-1px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body.ro #add,body.ro #fab,body.ro #d-cats,body.ro #d-rec,body.ro #d-io{display:none}
+body.ro .hero{grid-template-columns:minmax(0,1fr)}
+.who{font-size:13px;padding:1px 6px;background:var(--con);color:var(--ink);margin-inline-start:4px}
 .lnk{border:0;padding:0 4px;text-decoration:underline;color:var(--mut);min-height:44px}
 #status{font-size:14px;color:var(--mut)}
 @media(max-width:600px){.cat{grid-template-columns:6.5em minmax(0,1fr) auto}.ch{grid-template-columns:10px minmax(0,1fr) auto}.ch .x{grid-column:2/4;justify-content:flex-start}.cg{grid-template-columns:28px minmax(0,1fr) 6.5em 44px}}
@@ -106,9 +116,10 @@ body{padding-bottom:90px}
 <body>
 <header class="band" style="padding-bottom:0">
  <div class="wrap top">
-  <div><h1>ההוצאות שלי</h1><div id="status">טוען…</div></div>
+  <div><h1 id="h1">ההוצאות שלי</h1><div id="status">טוען…</div></div>
   <div class="month"><button id="prev" aria-label="החודש הקודם">›</button><b id="mlabel"></b><button id="next" aria-label="החודש הבא">‹</button></div>
  </div>
+ <div class="wrap"><div class="seg" id="seg" hidden role="group" aria-label="של מי ההוצאות"><button type="button" data-m="me" aria-pressed="true">שלי</button><button type="button" data-m="partner" id="seg-p" aria-pressed="false"></button><button type="button" data-m="both" aria-pressed="false">ביחד</button></div></div>
 </header>
 
 <section class="band">
@@ -158,6 +169,15 @@ body{padding-bottom:90px}
 
 <section class="band">
  <div class="wrap">
+  <details id="d-pt">
+   <summary>שיתוף עם בן/בת הזוג</summary>
+   <p class="note">כל אחד שולח לשני קובץ מהאפליקציה שלו, למשל בוואטסאפ. רק מי ששולח מחליט מתי לשתף, והוא יכול להפסיק פשוט בכך שלא ישלח שוב. מה שקיבלת נשמר רק בטלפון שלך ומוצג לקריאה בלבד, ואפשר לעבור בין "שלי", "שלה" ו"ביחד" למעלה.</p>
+   <label>השם שלך (כך תופיע אצל מי שמקבל)<input id="myname" maxlength="30" placeholder="למשל: ירין"></label>
+   <div class="btns"><button type="button" class="go" id="ptshare">שלח את ההוצאות שלי</button><button type="button" id="ptload">פתח קובץ שקיבלתי</button></div>
+   <input type="file" id="ptfile" accept=".json,application/json" hidden>
+   <p class="note" id="ptmsg"></p>
+   <div class="btns" id="ptdelw" hidden><button type="button" id="ptdel">הסר מהטלפון את ההוצאות שקיבלתי</button></div>
+  </details>
   <details id="d-cats">
    <summary>קטגוריות ותקציב חודשי</summary>
    <p class="note">שם, צבע ותקציב לכל קטגוריה. קו שחור על הפס מסמן את התקציב; חריגה מסומנת באדום.</p>
@@ -172,6 +192,12 @@ body{padding-bottom:90px}
   </details>
   <details id="d-io">
    <summary>ייבוא וייצוא</summary>
+   <h2 style="margin-top:8px">קובץ מחברת האשראי</h2>
+   <p class="note">מורידים מהאתר או מהאפליקציה של מקס, ישראכרט, כאל או אמריקן אקספרס את פירוט החיובים כקובץ אקסל (או CSV) ובוחרים אותו כאן. לפני הייבוא תראה מה נמצא. הקובץ נקרא רק בטלפון ולא נשלח לשום מקום.</p>
+   <div class="btns"><button type="button" class="go" id="ccbtn">בחר קובץ אשראי</button></div>
+   <input type="file" id="ccfile" accept=".xlsx,.xls,.csv,.htm,.html,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+   <div id="ccprev"></div>
+   <h2 style="margin-top:22px">הדבקת שורות</h2>
    <p class="note">להדביק שורות מפירוט האשראי או הבנק: תאריך, בית עסק, סכום (ואופציונלית קטגוריה), מופרדים בפסיק או טאב. תאריך בפורמט 27/12/2026 או 2026-12-27. קטגוריה מנוחשת לפי חיובים קודמים באותו בית עסק.</p>
    <textarea id="imp" placeholder="27/12/2026, שופרסל דיל, 284.90"></textarea>
    <div class="btns"><button type="button" id="impgo">ייבא שורות</button><button type="button" id="expgo">העתק את החודש כ-CSV</button><button type="button" id="expall">העתק גיבוי של כל החודשים</button></div>
@@ -218,33 +244,47 @@ let view=new Date();view.setDate(1);
 let editing=null,filterCat='',lastDel=null,tt;
 let inc={};          // 'YYYY-MM' -> monthly income (carries forward)
 let store=null;     // {put(e),del(id),saveCats()}
+// partner data received as a share file (read-only, this phone only)
+const PK='expenses-partner';
+let P={},PC=[],PI={},pName='',pSaved='',mode='me';
+try{const d=JSON.parse(localStorage.getItem(PK)||'null');if(d&&d.E){P=d.E;PC=d.cats||[];PI=d.inc||{};pName=d.name||'בן/בת הזוג';pSaved=d.saved||''}}catch(x){}
+const cur=()=>{if(mode==='me'||!pName)return E;const o=mode==='both'?{...E}:{};Object.values(P).forEach(e=>{o['p:'+e.id]={...e,id:'p:'+e.id,who:'p'}});return o};
 
-const catOf=id=>cats.find(c=>c.id===id)||{id,name:'ללא קטגוריה',color:'#868e96',budget:0};
+const catOf=id=>(mode==='partner'?(PC.find(c=>c.id===id)||cats.find(c=>c.id===id)):(cats.find(c=>c.id===id)||PC.find(c=>c.id===id)))||{id,name:'ללא קטגוריה',color:'#868e96',budget:0};
 const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 // expenses that charge in month mk; a purchase in n installments charges amount/n in each of n months
 const occ=mk=>{const out=[],[vy,vm]=mk.split('-').map(Number);
- Object.values(E).forEach(e=>{if(!e.date)return;const n=Math.max(1,parseInt(e.inst)||1);
+ Object.values(cur()).forEach(e=>{if(!e||!e.date)return;const n=Math.max(1,parseInt(e.inst)||1);
   if(n===1){if(e.date.slice(0,7)===mk)out.push(e);return}
   const [y,m,d]=e.date.split('-').map(Number),k=(vy-y)*12+(vm-m);if(k<0||k>=n)return;
   const per=Math.round(e.amount/n*100)/100,amt=k===n-1?Math.round((e.amount-per*(n-1))*100)/100:per;
   out.push({...e,amount:amt,date:mk+'-'+pad(Math.min(d,new Date(vy,vm,0).getDate())),k:k+1,total:e.amount})});
  return out};
 const inMonth=()=>occ(mkey(view));
-const incFor=mk=>{const k=Object.keys(inc).filter(x=>x<=mk&&inc[x]>0).sort().pop();return k?inc[k]:0};
+const incFor=(mk,m=inc)=>{const k=Object.keys(m).filter(x=>x<=mk&&m[x]>0).sort().pop();return k?m[k]:0};
 let incEdit=false;
 function renderBal(sum,isCur,dim){
- const mk=mkey(view),income=incFor(mk);
+ const mk=mkey(view),income=mode==='me'?incFor(mk):mode==='partner'?incFor(mk,PI):incFor(mk)+incFor(mk,PI);
  if(incEdit){$('bal').innerHTML='<form class="incf" id="incf"><label style="flex:1 1 11em">הכנסה חודשית (₪)<input id="inc-amt" type="number" inputmode="decimal" min="0" step="100" value="'+(income||'')+'"></label><button class="go" type="submit" style="align-self:end">שמור</button><button type="button" id="inc-x" style="align-self:end">ביטול</button><span class="note" style="flex-basis:100%">משכורת וכל הכנסה קבועה אחרת. נשמר מ'+MONTHS[view.getMonth()]+' והלאה, עד שתשנה.</span></form>';return}
+ if(!income&&mode!=='me'){$('bal').innerHTML='';return}
  if(!income){$('bal').innerHTML='<button type="button" id="inc-e">הוסף הכנסה חודשית כדי לראות כמה נשאר</button>';return}
  const left=income-sum,pct=Math.min(100,sum/income*100);
  const today_=new Date().getDate(),daysLeft=dim-today_+1;
  $('bal').innerHTML='<div class="bar" aria-hidden="true"><i class="'+(left<0?'over':'')+'" style="width:'+pct+'%"></i></div>'+
   '<p><span class="lft'+(left<0?' neg':'')+'">'+(left<0?'חריגה של '+money(-left):'נשארו '+money(left))+'</span></p>'+
-  '<p class="note" style="margin:0">'+(isCur&&left>0?'אפשר להוציא עוד '+money(left/daysLeft)+' ליום עד סוף החודש ('+daysLeft+' ימים) · ':'')+'הוצאת '+Math.round(sum/income*100)+'% מהכנסה של '+money(income)+'<button type="button" class="lnk" id="inc-e">עריכה</button></p>';
+  '<p class="note" style="margin:0">'+(isCur&&left>0?'אפשר להוציא עוד '+money(left/daysLeft)+' ליום עד סוף החודש ('+daysLeft+' ימים) · ':'')+'הוצאת '+Math.round(sum/income*100)+'% מהכנסה של '+money(income)+(mode==='me'?'<button type="button" class="lnk" id="inc-e">עריכה</button>':'')+'</p>';
 }
 
 function render(){
  $('mlabel').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
+ if(!pName)mode='me';
+ document.body.classList.toggle('ro',mode==='partner');
+ $('seg').hidden=!pName;$('seg-p').textContent='של '+pName;
+ $('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ $('h1').textContent=mode==='me'?'ההוצאות שלי':mode==='partner'?'ההוצאות של '+pName:'ההוצאות שלנו';
+ if(mode!=='me')$('status').textContent='מה ש'+pName+' שלח/ה ב-'+(pSaved?pSaved.split('-').reverse().join('/'):'—')+' · לקריאה בלבד';
+ else if(store&&store.local&&typeof bkStatus==='function')bkStatus();
+ $('ptdelw').hidden=!pName;
  const list=inMonth(),sum=list.reduce((s,e)=>s+e.amount,0);
  const pv=new Date(view);pv.setMonth(pv.getMonth()-1);
  const psum=occ(mkey(pv)).reduce((s,e)=>s+e.amount,0);
@@ -263,10 +303,11 @@ function render(){
  // categories
  const by={};list.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount);
  const ids=Object.keys(by).sort((a,b)=>by[b]-by[a]);
- cats.filter(c=>c.budget>0&&!by[c.id]).forEach(c=>{ids.push(c.id);by[c.id]=0});
- const max=Math.max(1,...ids.map(i=>Math.max(by[i],catOf(i).budget||0)));
- $('cats').innerHTML=ids.length?ids.map(i=>{const c=catOf(i),v=by[i],over=c.budget>0&&v>c.budget;
-  return '<button type="button" class="cat'+(over?' over':'')+(filterCat===i?' on':'')+'" data-c="'+esc(i)+'" aria-label="סנן לפי '+esc(c.name)+'"><span class="n">'+esc(c.name)+'</span><span class="t"><span class="f" style="display:block;width:'+(v/max*100)+'%;background:'+esc(c.color)+'"></span>'+(c.budget>0?'<span class="bm" style="inset-inline-start:'+(c.budget/max*100)+'%"></span>':'')+'</span><span class="a">'+money(v)+(c.budget>0?'<small>מתוך '+money(c.budget)+'</small>':'<small>'+(sum?Math.round(v/sum*100):0)+'%</small>')+'</span></button>'}).join(''):'<p class="empty">עוד אין חיובים בחודש הזה. הוסף את הראשון בטופס.</p>';
+ const bud=c=>mode==='both'?0:(c.budget||0);
+ (mode==='partner'?PC:mode==='both'?[]:cats).filter(c=>bud(c)>0&&!by[c.id]).forEach(c=>{ids.push(c.id);by[c.id]=0});
+ const max=Math.max(1,...ids.map(i=>Math.max(by[i],bud(catOf(i)))));
+ $('cats').innerHTML=ids.length?ids.map(i=>{const c=catOf(i),v=by[i],over=bud(c)>0&&v>bud(c);
+  return '<button type="button" class="cat'+(over?' over':'')+(filterCat===i?' on':'')+'" data-c="'+esc(i)+'" aria-label="סנן לפי '+esc(c.name)+'"><span class="n">'+esc(c.name)+'</span><span class="t"><span class="f" style="display:block;width:'+(v/max*100)+'%;background:'+esc(c.color)+'"></span>'+(bud(c)>0?'<span class="bm" style="inset-inline-start:'+(bud(c)/max*100)+'%"></span>':'')+'</span><span class="a">'+money(v)+(bud(c)>0?'<small>מתוך '+money(bud(c))+'</small>':'<small>'+(sum?Math.round(v/sum*100):0)+'%</small>')+'</span></button>'}).join(''):'<p class="empty">עוד אין חיובים בחודש הזה. הוסף את הראשון בטופס.</p>';
  // days
  const dsum=Array(dim).fill(0);list.forEach(e=>dsum[+e.date.slice(8)-1]+=e.amount);
  const dm=Math.max(1,...dsum);
@@ -287,7 +328,7 @@ function renderRows(list){
  const q=$('q').value.trim().toLowerCase(),fc=$('fc').value,so=$('so').value;
  let r=list.filter(e=>(!fc||e.cat===fc)&&(!q||(e.merchant+' '+(e.note||'')).toLowerCase().includes(q)));
  if(!r.length){$('rows').innerHTML='<p class="empty">'+(list.length?'אין חיובים שתואמים לחיפוש.':'אין חיובים בחודש הזה.')+'</p>';return}
- const row=e=>{const c=catOf(e.cat);return '<div class="ch"><span class="dot" style="background:'+esc(c.color)+'"></span><div><div class="m">'+esc(e.merchant)+'</div><div class="s">'+esc(c.name)+' · '+esc(e.pay)+(e.k?' · תשלום '+e.k+' מתוך '+esc(e.inst)+' (סה"כ '+money(e.total)+')':'')+(e.rec?' · קבוע':'')+(e.note?' · '+esc(e.note):'')+(so==='amt'?' · '+esc(e.date.split('-').reverse().join('/')):'')+'</div></div><span class="p">'+money(e.amount)+'</span><span class="x"><button type="button" data-e="'+esc(e.id)+'">עריכה</button><button type="button" data-d="'+esc(e.id)+'">מחיקה</button></span></div>'};
+ const row=e=>{const c=catOf(e.cat);return '<div class="ch"><span class="dot" style="background:'+esc(c.color)+'"></span><div><div class="m">'+esc(e.merchant)+(mode==='both'?'<span class="who">'+esc(e.who?pName:'שלי')+'</span>':'')+'</div><div class="s">'+esc(c.name)+' · '+esc(e.pay)+(e.k?' · תשלום '+e.k+' מתוך '+esc(e.inst)+' (סה"כ '+money(e.total)+')':'')+(e.rec?' · קבוע':'')+(e.note?' · '+esc(e.note):'')+(so==='amt'?' · '+esc(e.date.split('-').reverse().join('/')):'')+'</div></div><span class="p">'+money(e.amount)+'</span>'+(e.who?'':'<span class="x"><button type="button" data-e="'+esc(e.id)+'">עריכה</button><button type="button" data-d="'+esc(e.id)+'">מחיקה</button></span>')+'</div>'};
  if(so==='amt'){r.sort((a,b)=>b.amount-a.amount);$('rows').innerHTML=r.map(row).join('');return}
  r.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
  const g={};r.forEach(e=>(g[e.date]=g[e.date]||[]).push(e));
@@ -377,8 +418,87 @@ $('recadd').addEventListener('click',()=>{
 
 function parseDate(s){s=s.trim();let m;
  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
- if(m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})$/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad(m[2])+'-'+pad(m[1])}
+ if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad(m[2])+'-'+pad(m[1])}
  return null}
+// ---- credit card file import (Max, Isracard, Cal, Amex: xlsx / xls / csv) ----
+const XURL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let xP=null,ccPending=[];
+const loadX=()=>xP||(xP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src=XURL;sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{xP=null;no(new Error('load'))};document.head.appendChild(sc)}));
+const CATK=[[/מחשב|אלקטרוניק|עיצוב הבית|ריהוט|כלי בית|איקאה|ikea|הום סנטר|אייס|ace |amazon|aliexpress|עלי אקספרס|ksp|באג|ivory|אייבורי/i,'c12'],
+ [/פארם|מרקחת|רפוא|מכבי|כללית|מאוחדת|לאומית|אופטיק|רופא/i,'c6'],
+ [/מזון|סופר|מכולת|שופרסל|רמי לוי|ויקטורי|יוחננוף|אושר עד|חצי חינם|יינות ביתן|טיב טעם|קרפור|מגה |פרש מרקט|am:?pm/i,'c0'],
+ [/מסעד|קפה|ברים|אוכל|ארומה|מקדונלד|וולט|wolt|תן ביס|10bis|פיצה|בורגר|קופי|גרג|לנדוור/i,'c1'],
+ [/דלק|תחבור|רכב|חני|כביש 6|רכבת|פז |סונול|דור אלון|^ten|yellow|רב.?קו|מוביט|גט |gett|yango|פנגו|סלופארק|אגד|דן /i,'c2'],
+ [/שכירות|שכר דירה|דיור/i,'c3'],
+ [/חשמל|גז|מים|עירי|ארנונה|ממשל|תאגיד/i,'c4'],
+ [/תקשורת|סלולר|אינטרנט|מנוי|סלקום|פרטנר|הוט|בזק|פלאפון|גולן טלקום|019|012|yes|נטפליקס|netflix|spotify|ספוטיפיי|apple|google|disney|youtube/i,'c5'],
+ [/רפוא|מרקחת|בריאות|קוסמטיק|טיפוח|פארם|מכבי|כללית|מאוחדת|לאומית|אופטיק|רופא/i,'c6'],
+ [/אופנה|ביגוד|הנעלה|זארה|zara|h&m|קסטרו|פוקס|fox|גולף|נייקי|nike|adidas|terminal x|shein|asos/i,'c7'],
+ [/פנאי|בידור|ספורט|טיס|תיירות|נופש|מלון|קולנוע|סינמה|יס פלאנט|הופעה|כושר|אל על|booking|airbnb/i,'c8'],
+ [/השכלה|חינוך|ספרים|סטימצקי|צומת ספרים|בית ספר|אוניברסיט|מכללה/i,'c9'],
+ [/ביטוח|הראל|מגדל|הפניקס|מנורה|איילון|ווישור|wesure/i,'c10'],
+ [/מתנ|תרומ/i,'c11']];
+const hasCat=id=>cats.some(c=>c.id===id);
+function cardCat(m,fc){const g=guessCat(m);if(g)return g;
+ for(const t of [m,fc])if(t)for(const [re,id] of CATK)if(re.test(t)&&hasCat(id))return id;
+ return hasCat('c13')?'c13':(cats.find(c=>c.name==='אחר')||cats[0]).id}
+function cellDate(v){
+ if(v instanceof Date&&!isNaN(v))return ymd(new Date(v.getTime()+12*36e5));
+ if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+ return v?parseDate(String(v)):null}
+function cellNum(v){if(typeof v==='number')return v;let t=String(v??'').replace(/[₪$€£,\s\u200e\u200f]|ש"ח|ILS|USD|EUR/g,'');if(!t)return NaN;
+ const neg=/^-|-$|^\(.*\)$/.test(t);t=t.replace(/[-()]/g,'');const n=parseFloat(t);return neg?-n:n}
+function addMonths(d,k){const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+k,1),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(Math.min(dd,dim))}
+function parseCard(rows){
+ const out=[];let map=null;
+ const clean=x=>String(x??'').replace(/\s+/g,' ').trim();
+ for(const row of rows){
+  const h=row.map(clean),col=(...res)=>{for(const re of res){const i=h.findIndex(x=>re.test(x));if(i>=0)return i}return -1};
+  const d=col(/תאריך (ה?עסקה|רכישה)/,/^תאריך$/,/תאריך(?!.*חיוב)/),m=col(/שם בית ה?עסק/,/בית ה?עסק/,/שם העסק|^תיאור|^פרטים/),a=col(/סכום ה?חיוב/,/סכום (ב)?ש"?ח/,/^סכום$/,/סכום(?!.*(מקור|עסקה))/,/סכום/);
+  if(d>=0&&m>=0&&a>=0&&!cellDate(row[d])){map={d,m,a,k:col(/קטגוריה|ענף/),n:col(/הערות|פירוט נוסף/),ty:col(/סוג (ה)?עסקה/),t:col(/סכום (ה)?עסקה/)};continue}
+  if(!map)continue;
+  const date=cellDate(row[map.d]),mer=clean(row[map.m]),amt=cellNum(row[map.a]);
+  if(!date||!mer||!isFinite(amt)||amt===0||/סה"?כ|total/i.test(mer))continue;
+  const extra=[map.ty>=0?clean(row[map.ty]):'',map.n>=0?clean(row[map.n]):''].filter(x=>x&&!/^(רגיל|רגילה|עסקה רגילה|זיכוי)$/.test(x)).join(' · ');
+  const ins=extra.match(/תשלום\s*(\d+)\s*(?:מתוך|מ-?|\/)\s*(\d+)/);
+  let dt=date,note=extra;
+  if(ins){const k=+ins[1],n=+ins[2];dt=addMonths(date,k-1);
+   const tot=map.t>=0?cellNum(row[map.t]):NaN;note='תשלום '+k+' מתוך '+n+(isFinite(tot)&&tot!==amt?' (סה"כ '+money(tot)+')':'')}
+  const fc=map.k>=0?clean(row[map.k]):'';
+  out.push({amount:Math.round(amt*100)/100,merchant:mer,cat:cardCat(mer,fc),date:dt,pay:'כרטיס אשראי',inst:1,note:(amt<0?'זיכוי':'')+(amt<0&&note?' · ':'')+note,rec:false});
+ }
+ return out}
+const dupKey=e=>e.date+'|'+e.merchant+'|'+e.amount;
+$('ccbtn').addEventListener('click',()=>$('ccfile').click());
+$('ccfile').addEventListener('change',async()=>{
+ const f=$('ccfile').files[0];$('ccfile').value='';if(!f||!store)return;
+ $('ccprev').innerHTML='<p class="ccs">קורא את הקובץ…</p>';
+ try{
+  const X=await loadX(),buf=await f.arrayBuffer();let wb;
+  if(/\.csv$/i.test(f.name)){let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1255').decode(buf);wb=X.read(t,{type:'string',cellDates:true})}
+  else wb=X.read(new Uint8Array(buf),{type:'array',cellDates:true});
+  let all=[];wb.SheetNames.forEach(n=>{all=all.concat(parseCard(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})))});
+  const have=new Set(Object.values(E).map(dupKey)),seen=new Set();
+  ccPending=all.filter(e=>{const k=dupKey(e);if(have.has(k)||seen.has(k))return false;seen.add(k);return true});
+  const dups=all.length-ccPending.length;
+  if(!all.length){$('ccprev').innerHTML='<p class="ccs">לא מצאתי חיובים בקובץ הזה. ודא שזה קובץ פירוט חיובים (אקסל) מחברת האשראי.</p>';return}
+  if(!ccPending.length){$('ccprev').innerHTML='<p class="ccs">כל '+all.length+' החיובים בקובץ כבר קיימים באפליקציה.</p>';return}
+  const sum=ccPending.reduce((s,e)=>s+e.amount,0),ds=ccPending.map(e=>e.date).sort(),fmt=d=>d.split('-').reverse().join('/');
+  $('ccprev').innerHTML='<p class="ccs">נמצאו <b>'+ccPending.length+' חיובים</b> בין '+fmt(ds[0])+' ל-'+fmt(ds[ds.length-1])+', בסך <b>'+money(sum)+'</b>.'+(dups?' '+dups+' כבר קיימים ולא ייובאו שוב.':'')+'</p>'+
+   '<div class="scroll"><table class="cct"><thead><tr><th>תאריך</th><th>בית עסק</th><th>קטגוריה</th><th>סכום</th></tr></thead><tbody>'+
+   ccPending.slice(0,12).map(e=>'<tr><td>'+esc(fmt(e.date).slice(0,5))+'</td><td>'+esc(e.merchant)+'</td><td>'+esc(catOf(e.cat).name)+'</td><td>'+money(e.amount)+'</td></tr>').join('')+'</tbody></table></div>'+
+   (ccPending.length>12?'<p class="note">ועוד '+(ccPending.length-12)+' חיובים.</p>':'')+
+   '<p class="note">את הקטגוריות אפשר לשנות אחר כך בעריכה של כל חיוב. בפעם הבאה האפליקציה תזכור את מה שבחרת.</p>'+
+   '<div class="btns"><button type="button" class="go" id="ccgo">ייבא '+ccPending.length+' חיובים</button><button type="button" id="ccx">ביטול</button></div>';
+ }catch(x){$('ccprev').innerHTML='<p class="ccs">'+(x&&x.message==='load'?'צריך חיבור לאינטרנט כדי לקרוא קובץ אקסל. נסה שוב כשיש קליטה.':'לא הצלחתי לקרוא את הקובץ. נסה להוריד אותו שוב מחברת האשראי, או שלח לי צילום מסך של הקובץ.')+'</p>'}
+});
+$('ccprev').addEventListener('click',ev=>{
+ if(ev.target.id==='ccx'){ccPending=[];$('ccprev').innerHTML=''}
+ if(ev.target.id==='ccgo'){const now=Date.now();let last='';
+  ccPending.forEach((e,i)=>{const x={...e,id:uid()+i,ts:now+i};E[x.id]=x;store.put(x);if(x.date>last)last=x.date});
+  const n=ccPending.length;ccPending=[];$('ccprev').innerHTML='<p class="ccs">יובאו '+n+' חיובים.</p>';
+  if(last){const [y,m]=last.split('-');view=new Date(+y,+m-1,1)}render();toast('יובאו '+n+' חיובים מהקובץ')}
+});
 $('impgo').addEventListener('click',()=>{
  if(!store)return;let ok=0,bad=0;
  $('imp').value.split(/\r?\n/).forEach((ln,i)=>{if(!ln.trim())return;
@@ -415,6 +535,33 @@ $('qaf').addEventListener('submit',ev=>{ev.preventDefault();if(!store)return;
  const e={id:uid(),amount,merchant:$('qa-mer').value.trim(),cat:$('qa-cat').value,date:today(),pay:'כרטיס אשראי',inst:1,note:'',rec:false,ts:Date.now()};
  E[e.id]=e;store.put(e);view=new Date();view.setDate(1);qaClose();render();toast('נוסף: '+e.merchant+' · '+money(e.amount));
 });
+$('seg').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;filterCat='';incEdit=false;if(editing)resetForm();render()});
+try{$('myname').value=localStorage.getItem('expenses-myname')||''}catch(x){}
+$('myname').addEventListener('change',()=>{try{localStorage.setItem('expenses-myname',$('myname').value.trim())}catch(x){}});
+$('ptshare').addEventListener('click',async()=>{
+ const nm=$('myname').value.trim();if(!nm){$('ptmsg').textContent='כתוב קודם את השם שלך, כדי שיופיע אצל מי שמקבל.';$('myname').focus();return}
+ try{localStorage.setItem('expenses-myname',nm)}catch(x){}
+ const name='hotzaot-share-'+today()+'.json';
+ const file=new File([JSON.stringify({app:'hotzaot',kind:'share',v:1,name:nm,saved:today(),E,cats,inc})],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'ההוצאות של '+nm});$('ptmsg').textContent='נשלח. מי שקיבל/ה פותח/ת את הקובץ ב"פתח קובץ שקיבלתי".';return}}
+ catch(x){if(x&&x.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ $('ptmsg').textContent='הקובץ נשמר בהורדות: '+name+'. שלח/י אותו בוואטסאפ.';
+});
+$('ptload').addEventListener('click',()=>$('ptfile').click());
+$('ptfile').addEventListener('change',async()=>{
+ const f=$('ptfile').files[0];$('ptfile').value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!d||typeof d.E!=='object'||!d.E)throw 0;
+  if(d.kind!=='share'){$('ptmsg').textContent='זה קובץ גיבוי, לא קובץ שיתוף. בקש/י מבן/בת הזוג ללחוץ "שלח את ההוצאות שלי".';return}
+  const e2={};Object.values(d.E).forEach(e=>{if(e&&typeof e.id==='string'&&typeof e.amount==='number'&&typeof e.date==='string')e2[e.id]={id:e.id,amount:e.amount,merchant:String(e.merchant||''),cat:String(e.cat||''),date:e.date,pay:String(e.pay||''),inst:Math.max(1,parseInt(e.inst)||1),note:String(e.note||''),rec:!!e.rec,ts:+e.ts||0}});
+  const pc=Array.isArray(d.cats)?d.cats.filter(c=>c&&typeof c.id==='string').map(c=>({id:c.id,name:String(c.name||'קטגוריה'),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#868e96',budget:+c.budget||0})):[];
+  const pi={};if(d.inc&&typeof d.inc==='object')Object.entries(d.inc).forEach(([k,v])=>{if(/^\d{4}-\d{2}$/.test(k)&&+v>=0)pi[k]=+v});
+  P=e2;PC=pc;PI=pi;pName=String(d.name||'בן/בת הזוג').slice(0,30);pSaved=/^\d{4}-\d{2}-\d{2}$/.test(d.saved)?d.saved:today();
+  try{localStorage.setItem(PK,JSON.stringify({E:P,cats:PC,inc:PI,name:pName,saved:pSaved}))}catch(x){}
+  mode='partner';render();scrollTo(0,0);toast('נטענו '+Object.keys(P).length+' חיובים של '+pName);
+ }catch(x){$('ptmsg').textContent='הקובץ הזה לא נראה כמו קובץ שיתוף של האפליקציה.'}
+});
+$('ptdel').addEventListener('click',()=>{const nm=pName;P={};PC=[];PI={};pName='';pSaved='';mode='me';try{localStorage.removeItem(PK)}catch(x){}render();$('ptmsg').textContent='ההוצאות של '+nm+' הוסרו מהטלפון.'});
 const BK='expenses-lastbk';
 const bkStatus=()=>{let l=null;try{l=localStorage.getItem(BK)}catch(x){}
  const days=l?Math.floor((new Date(today())-new Date(l))/864e5):null,has=Object.keys(E).length>0;
@@ -433,6 +580,7 @@ $('bkload').addEventListener('click',()=>$('bkfile').click());
 $('bkfile').addEventListener('change',async()=>{
  const f=$('bkfile').files[0];$('bkfile').value='';if(!f||!store)return;
  try{const d=JSON.parse(await f.text());if(!d||typeof d.E!=='object'||!d.E)throw 0;
+  if(d.kind==='share'){$('iomsg').textContent='זה קובץ שיתוף מבן/בת הזוג. פתח אותו ב"שיתוף עם בן/בת הזוג".';return}
   let n=0,u=0;Object.values(d.E).forEach(e=>{if(!e||typeof e.id!=='string'||typeof e.amount!=='number'||typeof e.date!=='string')return;
    const x={id:e.id,amount:e.amount,merchant:String(e.merchant||''),cat:String(e.cat||''),date:e.date,pay:String(e.pay||'כרטיס אשראי'),inst:Math.max(1,parseInt(e.inst)||1),note:String(e.note||''),rec:!!e.rec,ts:+e.ts||Date.now()};
    E[x.id]?u++:n++;E[x.id]=x;store.put(x)});
